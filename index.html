@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fourfold — Number Guessing Game</title>
+  <style>
+    :root { --ink:#14202b; --muted:#63717d; --paper:#f8f6f0; --panel:#fffdf8; --line:#dfddd4; --navy:#172d42; --teal:#0e8277; --gold:#efb64b; --red:#bf524c; --shadow:0 18px 50px rgba(22,42,53,.10); }
+    body.dark { --ink:#e4edf4; --muted:#aab8c6; --paper:#101a24; --panel:#17232e; --line:#304252; --navy:#f1f6f8; --teal:#56c5b7; --gold:#f6c45c; --red:#fa837a; --shadow:0 18px 50px rgba(0,0,0,.28); background:radial-gradient(circle at 10% 0%,#173a3a 0,transparent 28rem),radial-gradient(circle at 95% 82%,#33291c 0,transparent 27rem),var(--paper); }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; overflow-x:hidden; color:var(--ink); font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background:radial-gradient(circle at 10% 0%,#e5f1ec 0,transparent 28rem),radial-gradient(circle at 95% 82%,#f7e6c4 0,transparent 27rem),var(--paper); }
+    .wrap { width:min(1050px, calc(100% - 40px)); margin:0 auto; padding:42px 0 48px; }
+    header { display:flex; justify-content:space-between; align-items:center; margin-bottom:42px; }
+    .header-right { display:flex; align-items:center; gap:9px; }.utility { min-height:34px; padding:7px 10px; background:transparent; color:var(--navy); border:1px solid var(--line); font-size:12px; }.utility:hover { background:rgba(14,130,119,.12); } #languageToggle { width:58px; } #themeToggle { width:64px; }
+    .brand { display:flex; align-items:center; gap:12px; font-weight:800; letter-spacing:.02em; font-size:18px; }
+    .mark { width:34px; height:34px; display:grid; grid-template-columns:repeat(2,1fr); gap:3px; padding:4px; background:var(--navy); border-radius:9px; box-shadow:3px 4px 0 var(--gold); }
+    .mark i { background:#ecf5ef; border-radius:2px; }
+    .status { font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--teal); font-weight:800; }
+    .game { display:grid; grid-template-columns: 1fr 1.25fr; gap:30px; align-items:start; }
+    body.in-game .wrap { width:min(760px, calc(100% - 40px)); }
+    body.in-game header { margin-bottom:18px; }
+    body.in-game .game { display:block; max-width:680px; margin:0 auto; }
+    body.in-game .intro { display:none; }
+    body.in-game .card { padding:28px 32px; }
+    .intro { padding:21px 12px 0 0; }
+    .eyebrow { color:var(--teal); text-transform:uppercase; letter-spacing:.16em; font-weight:800; font-size:11px; }
+    h1 { font-size:clamp(42px,6vw,72px); line-height:.96; letter-spacing:-.065em; margin:15px 0 22px; color:var(--navy); }
+    .intro p { color:var(--muted); font-size:16px; line-height:1.65; max-width:340px; }
+    .legend { margin-top:44px; border-top:1px solid var(--line); padding-top:22px; display:grid; gap:13px; }
+    .legend div { display:grid; grid-template-columns:28px auto; align-items:center; font-size:13px; color:var(--muted); }
+    .chip { height:22px; width:22px; border-radius:50%; display:grid; place-items:center; color:white; font-size:11px; font-weight:800; }
+    .chip.present { background:var(--gold); color:var(--navy); }.chip.exact { background:var(--teal); }.chip.miss { background:#aab2b8; }
+    .card { background:rgba(255,253,248,.9); border:1px solid rgba(223,221,212,.95); border-radius:18px; padding:32px; box-shadow:var(--shadow); }
+    body.dark .card { background:rgba(23,35,46,.94); border-color:#304252; } body.dark .mark { background:#56c5b7; box-shadow:3px 4px 0 #efb64b; } body.dark .mark i { background:#132534; } body.dark button:not(.secondary):not(.utility) { background:#56c5b7; color:#10222b; } body.dark button:not(.secondary):not(.utility):hover { background:#78d8cc; } body.dark .digit { background:#111c26; } body.dark .secondary, body.dark .utility { color:var(--navy); border-color:var(--line); } body.dark .secondary:hover { background:#22313e; } body.dark .key { background:#1b2a36; } body.dark .key:hover { background:#25414c; border-color:#56c5b7; } body.dark .history { background:#172b2d; border-color:#31524e; } body.dark .history-head { color:#8fd8ce; } body.dark .guess-row { border-color:#2c4946; } body.dark .secret { background:#193737; color:#a6e0d8; } body.dark .feedback div { background:#26333e; } body.dark .feedback .exact-box { background:#193b38; } body.dark .feedback .present-box { background:#3b301d; } body.dark .tag.present { background:#4b3c22; color:#ffd77b; } body.dark .tag.exact { background:#1b4540; color:#92e7db; }
+    .step { color:var(--muted); font-size:12px; letter-spacing:.12em; font-weight:800; text-transform:uppercase; }
+    h2 { font-size:28px; letter-spacing:-.04em; margin:8px 0 7px; color:var(--navy); }
+    .helper { font-size:14px; color:var(--muted); margin:0 0 24px; line-height:1.5; }
+    .digits { display:flex; gap:10px; }
+    .digit { width:61px; height:69px; border:1.5px solid var(--line); border-radius:11px; text-align:center; font-size:32px; font-weight:750; color:var(--navy); background:#fffefa; outline:none; transition:.2s; cursor:pointer; caret-color:transparent; }
+    .digit:focus { border-color:var(--teal); box-shadow:0 0 0 4px rgba(14,130,119,.13); }
+    .digit.selected { border-color:var(--teal); box-shadow:0 0 0 4px rgba(14,130,119,.13); }
+    button { border:0; border-radius:10px; background:var(--navy); color:white; padding:14px 18px; font-weight:750; font-size:14px; cursor:pointer; transition:transform .15s,background .15s; }
+    button:hover { transform:translateY(-1px); background:#213e58; } button.secondary { background:transparent; color:var(--navy); border:1px solid var(--line); } button.secondary:hover { background:#f2f0e9; }
+    .actions { display:flex; justify-content:space-between; gap:12px; align-items:center; margin-top:24px; }
+    .error { color:var(--red); font-size:13px; font-weight:600; min-height:18px; margin-top:13px; }
+    .secret { margin-top:26px; padding:13px 15px; background:#eef5f0; border-radius:9px; color:#427064; font-size:13px; display:flex; align-items:center; gap:9px; }.secret span { font-size:16px; }
+    .play { display:none; }.play.active,.setup.active { display:block; }.setup { display:none; }
+    .round { display:flex; justify-content:space-between; align-items:center; margin-bottom:23px; }.round strong { font-size:23px; color:var(--navy); }.round label { font-size:13px; color:var(--muted); }
+    .feedback { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:21px; }.feedback div { padding:14px; border-radius:10px; background:#f3f2ec; }.feedback b { display:block; color:var(--navy); font-size:21px; }.feedback span { color:var(--muted); font-size:11px; text-transform:uppercase; font-weight:800; letter-spacing:.08em; }
+    .feedback .exact-box { background:#e5f2ef; }.feedback .present-box { background:#fbf1dc; }
+    .history { margin:2px 0 18px; padding:0 12px 5px; border:1px solid #d9e4df; border-radius:12px; background:#f5faf7; }.history-head { display:flex; justify-content:space-between; margin:9px 0 5px; font-size:11px; text-transform:uppercase; letter-spacing:.09em; color:#427064; font-weight:800; }.guess-row { display:grid; grid-template-columns:1fr auto; gap:10px; padding:7px 1px; border-top:1px solid #dfeae5; align-items:center; }.guess-code { font-size:16px; letter-spacing:.18em; font-weight:750; color:var(--navy); }.result { display:flex; gap:5px; }.tag { font-size:11px; padding:4px 7px; border-radius:99px; font-weight:750; }.tag.present { background:#fbf1dc; color:#8a6116; }.tag.exact { background:#e0f0ec; color:#087166; }
+    .win { display:none; text-align:center; padding:18px 0 0; }.win.active { display:block; }.win h2 { font-size:38px; }.win p { color:var(--muted); }.win .trophy { font-size:45px; }
+    .keypad { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-top:20px; }.key { min-height:48px; padding:0; border:1px solid var(--line); background:#f7f5ef; color:var(--navy); font-size:18px; border-radius:9px; }.key:hover{background:#e9f2ee;border-color:#9fc9c1}.key.delete{font-size:16px}.key.clear{font-size:12px;color:var(--muted);letter-spacing:.03em}
+    @media(max-width:760px) { .wrap{width:min(100% - 28px,560px);padding-top:26px} header{margin-bottom:28px}.game{grid-template-columns:1fr;gap:12px}.intro{padding:0}.legend{margin-top:28px;margin-bottom:20px;grid-template-columns:repeat(3,1fr);gap:8px}.legend div{grid-template-columns:25px auto;font-size:11px}.card{padding:24px 20px}.digit{width:calc((100vw - 108px)/4);max-width:61px;height:62px} body.in-game .wrap{width:min(100% - 28px,560px);padding-top:20px}body.in-game .card{padding:22px 20px} }
+    @media(max-width:430px) { .wrap{width:100%;padding:18px 14px 28px}header{margin-bottom:22px}.brand{font-size:16px}.status{font-size:10px}.mark{width:30px;height:30px}h1{font-size:45px;margin:11px 0 15px}.intro p{font-size:14px;line-height:1.55}.legend{margin-top:22px;grid-template-columns:1fr;gap:6px}.legend div{font-size:12px}.card{border-radius:15px;padding:22px 16px}h2{font-size:25px}.helper{margin-bottom:20px}.digits{gap:7px;justify-content:space-between}.digit{width:calc((100vw - 81px)/4);height:58px;font-size:28px;border-radius:9px}button{min-height:46px;padding:12px 15px}.actions{margin-top:20px}.round{margin-bottom:18px}.round strong{font-size:20px}.feedback{margin-top:18px}.history{margin-bottom:16px}.guess-row{grid-template-columns:1fr auto;gap:7px;padding:7px 1px}.result{justify-content:flex-start;gap:4px}.tag{font-size:10px;padding:4px 5px}.history-head{margin-top:9px}.win h2{font-size:32px}.keypad{grid-template-columns:repeat(5,1fr);gap:7px}.key{min-height:50px} }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header><div class="brand"><span class="mark"><i></i><i></i><i></i><i></i></span> FOURFOLD</div><div class="header-right"><button class="utility" id="languageToggle" aria-label="Switch language">中文</button><button class="utility" id="themeToggle" aria-label="Switch to dark mode">Dark</button><div class="status" id="status">Computer ready</div></div></header>
+    <section class="game">
+      <aside class="intro">
+        <div class="eyebrow" data-t="eyebrow">A small game of deduction</div>
+        <h1 data-t="headline">Find the<br>hidden four.</h1>
+        <p data-t="intro">The computer protects a unique four-digit code. Follow the clues until every digit falls into place.</p>
+        <div class="legend"><div><span class="chip present">#</span><span data-t="presentLegend"><b>Present</b><br>A correct digit, anywhere.</span></div><div><span class="chip exact">✓</span><span data-t="exactLegend"><b>Exact</b><br>Correct digit and place.</span></div><div><span class="chip miss">–</span><span data-t="unusedLegend"><b>Unused</b><br>Not in the code.</span></div></div>
+      </aside>
+      <section class="card">
+        <div class="setup active" id="setup">
+          <div class="step" data-t="ready">Ready when you are</div><h2 data-t="computerCode">The computer has a code.</h2>
+          <p class="helper" data-t="setupHelp">It will choose a hidden four-digit code with no repeated digits, then check every guess for you.</p>
+          <div class="actions"><span></span><button id="start" data-t="begin">Begin guessing →</button></div>
+          <div class="secret"><span>◉</span> <span data-t="secretHidden">The secret stays hidden until you crack it.</span></div>
+        </div>
+        <div class="play" id="play">
+          <div class="round"><div><label data-t="playersTurn">Player's turn</label><br><strong id="roundNo">Round 1</strong></div><button class="secondary" id="newGame" data-t="newGame">New game</button></div>
+          <div class="history" id="history" hidden><div class="history-head"><span data-t="clueLog">Clue log · previous guesses</span><span data-t="latestFirst">Latest first</span></div><div id="rows"></div></div>
+          <p class="helper" data-t="guessHelp">Enter a four-digit guess with no repeated digits.</p>
+          <div class="digits" id="guessDigits"><input class="digit" readonly aria-label="First guessed digit" autofocus><input class="digit" readonly aria-label="Second guessed digit"><input class="digit" readonly aria-label="Third guessed digit"><input class="digit" readonly aria-label="Fourth guessed digit"></div>
+          <div class="error" id="guessError"></div>
+          <div class="keypad" aria-label="Number pad"><button class="key" data-key="1">1</button><button class="key" data-key="2">2</button><button class="key" data-key="3">3</button><button class="key" data-key="4">4</button><button class="key" data-key="5">5</button><button class="key" data-key="6">6</button><button class="key" data-key="7">7</button><button class="key" data-key="8">8</button><button class="key" data-key="9">9</button><button class="key delete" data-key="delete" aria-label="Delete last digit">⌫</button><button class="key clear" data-key="clear" data-t="clear">Clear</button><button class="key" data-key="0">0</button></div>
+          <div class="actions"><button class="secondary" id="reveal" data-t="reveal">Reveal secret</button><button id="guess" data-t="check">Check guess →</button></div>
+          <div class="feedback" id="feedback" hidden><div class="present-box"><b id="presentCount">0</b><span data-t="digitsPresent">Digits present</span></div><div class="exact-box"><b id="exactCount">0</b><span data-t="exactPositions">Exact positions</span></div></div>
+          <div class="win" id="win"><div class="trophy">✦</div><h2 id="winTitle">Code cracked.</h2><p id="winMessage">You found the secret in <b id="winRounds"></b> rounds.</p><button id="again" data-t="playAgain">Play again</button></div>
+        </div>
+      </section>
+    </section>
+  </main>
+  <script>
+    let secret = '', rounds = 0, locked = false, language = localStorage.getItem('fourfold-language') || 'en';
+    const translations = {
+      en: { eyebrow:'A small game of deduction', headline:'Find the<br>hidden four.', intro:'The computer protects a unique four-digit code. Follow the clues until every digit falls into place.', presentLegend:'<b>Present</b><br>A correct digit, anywhere.', exactLegend:'<b>Exact</b><br>Correct digit and place.', unusedLegend:'<b>Unused</b><br>Not in the code.', ready:'Ready when you are', computerCode:'The computer has a code.', setupHelp:'It will choose a hidden four-digit code with no repeated digits, then check every guess for you.', begin:'Begin guessing →', secretHidden:'The secret stays hidden until you crack it.', playersTurn:"Player's turn", newGame:'New game', clueLog:'Clue log · previous guesses', latestFirst:'Latest first', guessHelp:'Enter a four-digit guess with no repeated digits.', clear:'Clear', reveal:'Reveal secret', check:'Check guess →', digitsPresent:'Digits present', exactPositions:'Exact positions', playAgain:'Play again', dark:'Dark', light:'Light', readyStatus:'Computer ready', guessingStatus:'Player guessing', crackedStatus:'Code cracked', revealedStatus:'Secret revealed', round:'Round {n}', revealed:'Revealed', error:'Use exactly four different digits.', present:'present', exact:'exact', cracked:'Code cracked.', crackedMessage:'You found the secret in <b id="winRounds">{n}</b> rounds.', revealedTitle:'The code was {code}.', revealedMessage:'A new code is waiting whenever you are.' },
+      zh: { eyebrow:'一场数字推理游戏', headline:'找出<br>隐藏的四位数。', intro:'电脑守护着一组不重复的四位数字。依据线索，让每个数字各就各位。', presentLegend:'<b>存在</b><br>数字正确，位置不限。', exactLegend:'<b>位置正确</b><br>数字和位置都正确。', unusedLegend:'<b>未使用</b><br>密码中没有这个数字。', ready:'准备好就开始', computerCode:'电脑已经设定了密码。', setupHelp:'电脑会随机选择四个不重复的数字，并为你的每次猜测提供线索。', begin:'开始猜数 →', secretHidden:'在你破解密码前，它会始终保密。', playersTurn:'玩家回合', newGame:'新游戏', clueLog:'线索记录 · 历史猜测', latestFirst:'最新优先', guessHelp:'输入一组不重复的四位数字。', clear:'清除', reveal:'揭晓密码', check:'检查猜测 →', digitsPresent:'数字存在', exactPositions:'位置正确', playAgain:'再玩一次', dark:'深色', light:'浅色', readyStatus:'电脑已就绪', guessingStatus:'玩家猜测中', crackedStatus:'密码已破解', revealedStatus:'密码已揭晓', round:'第 {n} 回合', revealed:'已揭晓', error:'请输入四个不重复的数字。', present:'存在', exact:'位置正确', cracked:'密码破解成功！', crackedMessage:'你在 <b id="winRounds">{n}</b> 回合内找到了密码。', revealedTitle:'密码是 {code}。', revealedMessage:'随时可以开始一局新游戏。' }
+    };
+    function t(key, vars={}) { return translations[language][key].replace(/\{(\w+)\}/g, (_, name) => vars[name] ?? ''); }
+    function setStatus(key){ $('#status').dataset.key=key; $('#status').textContent=t(key); }
+    function setRound(key, n){ $('#roundNo').dataset.key=key; $('#roundNo').dataset.n=n ?? ''; $('#roundNo').textContent=t(key,{n}); }
+    function applyLanguage(){ document.documentElement.lang=language==='zh'?'zh-CN':'en'; document.querySelectorAll('[data-t]').forEach(el=>el.innerHTML=t(el.dataset.t)); $('#languageToggle').textContent=language==='en'?'中文':'EN'; $('#themeToggle').textContent=t(document.body.classList.contains('dark')?'light':'dark'); $('#themeToggle').setAttribute('aria-label',language==='en'?'Switch appearance':'切换外观'); if($('#status').dataset.key) setStatus($('#status').dataset.key); if($('#roundNo').dataset.key) setRound($('#roundNo').dataset.key,$('#roundNo').dataset.n); document.querySelectorAll('[data-t-result]').forEach(el=>el.textContent=`${el.dataset.count} ${t(el.dataset.tResult)}`); if($('#win').classList.contains('active')) showOutcome($('#win').dataset.outcome, $('#win').dataset.code, $('#win').dataset.rounds); }
+    function showOutcome(outcome, code='', n=rounds){ $('#win').dataset.outcome=outcome; $('#win').dataset.code=code; $('#win').dataset.rounds=n; if(outcome==='cracked'){ $('#winTitle').textContent=t('cracked'); $('#winMessage').innerHTML=t('crackedMessage',{n}); } else { $('#winTitle').textContent=t('revealedTitle',{code}); $('#winMessage').textContent=t('revealedMessage'); } }
+    const $ = s => document.querySelector(s);
+    applyLanguage(); setStatus('readyStatus'); setRound('round',1);
+    $('#languageToggle').onclick=()=>{ language=language==='en'?'zh':'en'; localStorage.setItem('fourfold-language',language); applyLanguage(); };
+    $('#themeToggle').onclick=()=>{ const dark=document.body.classList.toggle('dark'); localStorage.setItem('fourfold-theme',dark?'dark':'light'); $('#themeToggle').textContent=t(dark?'light':'dark'); };
+    if(localStorage.getItem('fourfold-theme')==='dark'){ document.body.classList.add('dark'); $('#themeToggle').textContent=t('light'); }
+    function wireDigits(container) { const inputs = [...container.querySelectorAll('input')]; inputs.forEach((el,i)=>el.addEventListener('click',()=>selectDigit(i))); return inputs; }
+    const guessInputs=wireDigits($('#guessDigits'));
+    let activeDigit = 0;
+    function selectDigit(index){ activeDigit=Math.max(0,Math.min(3,index)); guessInputs.forEach((input,i)=>input.classList.toggle('selected',i===activeDigit)); guessInputs[activeDigit].focus({preventScroll:true}); }
+    function enterDigit(digit){ if(locked) return; guessInputs[activeDigit].value=digit; selectDigit(activeDigit < 3 ? activeDigit+1 : 3); }
+    function eraseDigit(){ if(locked) return; if(!guessInputs[activeDigit].value && activeDigit>0) activeDigit--; guessInputs[activeDigit].value=''; selectDigit(activeDigit); }
+    const value = inputs => inputs.map(x=>x.value).join('');
+    const fill = (inputs, code) => inputs.forEach((x,i)=>x.value=code[i] ?? '');
+    function valid(code) { return /^\d{4}$/.test(code) && new Set(code).size===4; }
+    function generateCode(){ const chars=[...'0123456789']; let code=''; while(code.length<4){const i=Math.floor(Math.random()*chars.length);code+=chars.splice(i,1)[0];} return code; }
+    $('#start').onclick=()=>{ secret=generateCode(); document.body.classList.add('in-game'); $('#setup').classList.remove('active'); $('#play').classList.add('active'); setStatus('guessingStatus'); setRound('round',1); selectDigit(0); };
+    function reset(){secret='';rounds=0;locked=false; document.body.classList.remove('in-game'); fill(guessInputs,'');$('#setup').classList.add('active');$('#play').classList.remove('active');$('#feedback').hidden=true;$('#history').hidden=true;$('#rows').innerHTML='';$('#win').classList.remove('active');$('#win').dataset.outcome='';$('#guessError').textContent='';setStatus('readyStatus');setRound('round',1);}
+    $('#newGame').onclick=reset; $('#again').onclick=reset;
+    $('#reveal').onclick=()=>{ if(!secret || locked) return; locked=true; setRound('revealed'); showOutcome('revealed',secret); $('#win').classList.add('active'); setStatus('revealedStatus'); };
+    document.querySelectorAll('[data-key]').forEach(button=>button.onclick=()=>{ const key=button.dataset.key; if(key==='clear'){fill(guessInputs,'');selectDigit(0);} else if(key==='delete') eraseDigit(); else enterDigit(key); });
+    $('#guess').onclick=()=>{ if(locked)return; const code=value(guessInputs); if(!valid(code)){ $('#guessError').textContent=t('error'); return;} $('#guessError').textContent=''; rounds++; const present=[...code].filter(d=>secret.includes(d)).length; const exact=[...code].filter((d,i)=>d===secret[i]).length; setRound('round',rounds+1); $('#presentCount').textContent=present; $('#exactCount').textContent=exact; $('#feedback').hidden=false; $('#history').hidden=false; const row=document.createElement('div');row.className='guess-row';row.innerHTML=`<span class="guess-code">${code}</span><span class="result"><span class="tag present" data-t-result="present" data-count="${present}">${present} ${t('present')}</span><span class="tag exact" data-t-result="exact" data-count="${exact}">${exact} ${t('exact')}</span></span>`;$('#rows').prepend(row); if(exact===4){locked=true; setRound('crackedStatus'); showOutcome('cracked','',rounds); $('#win').classList.add('active');setStatus('crackedStatus');} else {fill(guessInputs,'');selectDigit(0);} };
+    document.addEventListener('keydown',e=>{if(e.key==='Enter'){ if($('#setup').classList.contains('active')) $('#start').click(); else $('#guess').click(); } else if($('#play').classList.contains('active') && /^\d$/.test(e.key)){enterDigit(e.key)} else if($('#play').classList.contains('active') && e.key==='Backspace'){eraseDigit();}});
+  </script>
+</body>
+</html>
